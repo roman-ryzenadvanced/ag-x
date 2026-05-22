@@ -84,6 +84,77 @@ if (!electron_1.app.commandLine.hasSwitch('remote-debugging-port')) {
     electron_1.app.commandLine.appendSwitch('remote-debugging-port', '0');
 }
 // ---------------------------------------------------------------------------
+// AI Provider Setup Functions
+// ---------------------------------------------------------------------------
+let providerSetupWindow = null;
+
+async function checkAIProviderSetup() {
+    try {
+        // Check if any provider is configured
+        const items = await storageManager.getItems();
+        const hasProvider = items['aiProvider'] && items['aiModel'];
+        const hasProvidersConfig = items['aiProviders'];
+        
+        // Return true if setup is complete
+        return hasProvider || hasProvidersConfig;
+    } catch (error) {
+        console.error('Error checking AI provider setup:', error);
+        return true; // Skip wizard if error
+    }
+}
+
+async function showProviderSetupWizard() {
+    return new Promise((resolve) => {
+        const wizardUrl = `file://${__dirname}/provider-setup-wizard.html`;
+        
+        providerSetupWindow = new electron_1.BrowserWindow({
+            width: 1000,
+            height: 800,
+            title: 'Antigravity - AI Provider Setup',
+            icon: `${__dirname}/icon.png`,
+            autoHideMenuBar: true,
+            webPreferences: {
+                nodeIntegration: false,
+                contextIsolation: true,
+                preload: `${__dirname}/preload.js`,
+            },
+        });
+
+        providerSetupWindow.loadFile(`${__dirname}/provider-setup-wizard.html`);
+
+        // Handle setup completion
+        providerSetupWindow.webContents.on('did-finish-load', () => {
+            console.log('Provider setup wizard loaded');
+        });
+
+        // Listen for setup completion message
+        electron_1.ipcMain.once('provider-setup:complete', (event, data) => {
+            console.log('Provider setup completed:', data);
+            if (providerSetupWindow) {
+                providerSetupWindow.close();
+                providerSetupWindow = null;
+            }
+            resolve();
+        });
+
+        // Listen for setup cancelled
+        electron_1.ipcMain.once('provider-setup:cancelled', () => {
+            console.log('Provider setup cancelled');
+            if (providerSetupWindow) {
+                providerSetupWindow.close();
+                providerSetupWindow = null;
+            }
+            resolve();
+        });
+
+        providerSetupWindow.on('closed', () => {
+            providerSetupWindow = null;
+            resolve();
+        });
+    });
+}
+
+// ---------------------------------------------------------------------------
 // Application Lifecycle
 // ---------------------------------------------------------------------------
 let pendingDeepLink = null;
@@ -155,8 +226,27 @@ electron_1.app
         pendingDeepLink = null; // Clear after read
         return link;
     });
+    
+    // Check if AI providers are configured - show wizard if not
+    const aiProviderSetupComplete = await checkAIProviderSetup();
+    if (!aiProviderSetupComplete && !HEADLESS) {
+        await showProviderSetupWizard();
+        return; // Wait for wizard to complete
+    }
     // Handle requests coming from custom schemes
     (0, customScheme_1.registerCustomSchemeHandlers)();
+    
+    // Handler for launching main app after provider setup
+    electron_1.ipcMain.handle('app:launch-main', async () => {
+        // Resume the app startup
+        hasStartedMainApplication = false;
+        // Restart the initialization process
+        await startMainApplication();
+    });
+/**
+ * Main application startup function
+ */
+async function startMainApplication() {
     // Set About panel options with LS CL
     const cl = await (0, languageServer_1.getLsCL)();
     electron_1.app.setAboutPanelOptions({
