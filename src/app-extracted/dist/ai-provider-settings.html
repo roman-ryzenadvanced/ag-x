@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Provider Settings</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .provider-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .provider-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+            background: white;
+        }
+
+        .provider-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .provider-card.default {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+        }
+
+        .provider-card.disabled {
+            opacity: 0.6;
+        }
+
+        .provider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .provider-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .provider-type {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .provider-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-default {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .badge-enabled {
+            background: #4caf50;
+            color: white;
+        }
+
+        .badge-disabled {
+            background: #999;
+            color: white;
+        }
+
+        .provider-models {
+            margin-bottom: 15px;
+        }
+
+        .models-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .models-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .model-tag {
+            padding: 4px 10px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .model-tag.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .provider-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #ff4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #cc0000;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .settings-panel {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 24px;
+        }
+
+        .setting-row {
+            margin-bottom: 20px;
+        }
+
+        .setting-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .setting-description {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .slider {
+            flex: 1;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
+        }
+
+        .slider-value {
+            min-width: 50px;
+            text-align: right;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider-toggle {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .slider-toggle:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        input:checked + .slider-toggle {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        input:checked + .slider-toggle:before {
+            transform: translateX(24px);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow: auto;
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 24px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: #333;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 2000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: #4caf50;
+        }
+
+        .toast.error {
+            background: #ff4444;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .empty-state-description {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .capabilities-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .capability-badge {
+            padding: 4px 12px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .connection-status {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .connection-status.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+
+        .connection-status.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ff4444;
+        }
+
+        .connection-status.loading {
+            background: #fff3e0;
+            color: #ef6c00;
+            border: 1px solid #ff9800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Provider Settings</h1>
+            <p>Configure and manage your AI provider connections</p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <h2 class="section-title">Active Providers</h2>
+                <div id="providers-grid" class="provider-grid">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔄</div>
+                        <div class="empty-state-title">Loading providers...</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="openAddProviderModal()">
+                    ➕ Add Custom Provider
+                </button>
+            </div>
+
+            <div class="section">
+                <h2 class="section-title">Model Settings</h2>
+                <div class="settings-panel">
+                    <div class="setting-row">
+                        <label class="setting-label">Default Provider</label>
+                        <select id="default-provider-select" class="form-select" onchange="updateModelSettings()">
+                            <option value="">Select provider...</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-row">
+                        <label class="setting-label">Default Model</label>
+                        <select id="model-select" class="form-select" disabled>
+                            <option value="">Select model...</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-row">
+                        <label class="setting-label">Temperature</label>
+                        <div class="setting-description">Controls randomness. Lower = more focused, Higher = more creative</div>
+                        <div class="slider-container">
+                            <input type="range" id="temperature-slider" class="slider" min="0" max="2" step="0.1" value="0.7" oninput="updateTemperatureValue()">
+                            <span id="temperature-value" class="slider-value">0.7</span>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <label class="setting-label">Max Tokens</label>
+                        <div class="setting-description">Maximum number of tokens in the response</div>
+                        <input type="number" id="max-tokens-input" class="form-input" value="4096" min="100" max="32000" step="100">
+                    </div>
+
+                    <div class="setting-row">
+                        <label class="setting-label">Streaming Responses</label>
+                        <div class="setting-description">Stream responses as they're generated (faster perceived response)</div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="streaming-toggle" checked>
+                            <span class="slider-toggle"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <button class="btn btn-primary" onclick="saveAISettings()">
+                            💾 Save Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="add-provider-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Custom AI Provider</h3>
+                <button class="modal-close" onclick="closeAddProviderModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="setting-label">Provider Name</label>
+                    <input type="text" id="new-provider-name" class="form-input" placeholder="My Custom Provider">
+                </div>
+
+                <div class="form-group">
+                    <label class="setting-label">Provider Type</label>
+                    <select id="new-provider-type" class="form-select">
+                        <option value="openai">OpenAI Compatible</option>
+                        <option value="anthropic">Anthropic</option>
+                        <option value="ollama">Ollama</option>
+                        <option value="groq">Groq</option>
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="setting-label">API Endpoint</label>
+                    <input type="text" id="new-provider-endpoint" class="form-input" placeholder="https://api.openai.com/v1">
+                </div>
+
+                <div class="form-group">
+                    <label class="setting-label">API Key</label>
+                    <input type="password" id="new-provider-apikey" class="form-input" placeholder="sk-...">
+                </div>
+
+                <div class="form-group">
+                    <label class="setting-label">Models (comma-separated)</label>
+                    <input type="text" id="new-provider-models" class="form-input" placeholder="gpt-4o, gpt-4o-mini">
+                </div>
+
+                <div class="form-group">
+                    <label class="setting-label">Capabilities</label>
+                    <div class="capabilities-grid">
+                        <label><input type="checkbox" value="chat" checked> Chat</label>
+                        <label><input type="checkbox" value="completion"> Completion</label>
+                        <label><input type="checkbox" value="embedding"> Embedding</label>
+                        <label><input type="checkbox" value="vision"> Vision</label>
+                        <label><input type="checkbox" value="tool_use"> Tool Use</label>
+                        <label><input type="checkbox" value="streaming" checked> Streaming</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAddProviderModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addProvider()">Add Provider</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-provider-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Provider</h3>
+                <button class="modal-close" onclick="closeEditProviderModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit-provider-id">
+                
+                <div class="form-group">
+                    <label class="setting-label">Provider Name</label>
+                    <input type="text" id="edit-provider-name" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label class="setting-label">API Endpoint</label>
+                    <input type="text" id="edit-provider-endpoint" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label class="setting-label">API Key</label>
+                    <input type="password" id="edit-provider-apikey" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label class="setting-label">Default Model</label>
+                    <input type="text" id="edit-provider-default-model" class="form-input">
+                </div>
+
+                <div class="form-group">
+                    <label class="setting-label">Models (comma-separated)</label>
+                    <input type="text" id="edit-provider-models" class="form-input">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditProviderModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="updateProvider()">Update Provider</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let providers = [];
+        let currentSettings = {};
+
+        async function initialize() {
+            try {
+                providers = await window.electron.invoke('ai:get-providers');
+                currentSettings = await getAISettings();
+                renderProviders();
+                populateProviderSelect();
+                loadCurrentSettings();
+            } catch (error) {
+                showToast('Failed to load AI providers: ' + error.message, 'error');
+                console.error('Error initializing:', error);
+            }
+        }
+
+        async function getAISettings() {
+            const items = await window.electron.invoke('storage:get-items');
+            return {
+                provider: items['aiProvider'] || 'openai-default',
+                model: items['aiModel'] || 'gpt-4o',
+                temperature: parseFloat(items['aiTemperature'] || '0.7'),
+                maxTokens: parseInt(items['aiMaxTokens'] || '4096', 10),
+                streaming: items['aiStreaming'] === 'true',
+                embeddingProvider: items['aiEmbeddingProvider'] || 'openai-default',
+            };
+        }
+
+        function renderProviders() {
+            const grid = document.getElementById('providers-grid');
+            
+            if (providers.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔌</div>
+                        <div class="empty-state-title">No AI Providers Configured</div>
+                        <div class="empty-state-description">Add your first AI provider to get started</div>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = providers.map(provider => `
+                <div class="provider-card ${provider.isDefault ? 'default' : ''} ${!provider.isEnabled ? 'disabled' : ''}">
+                    <div class="provider-header">
+                        <div>
+                            <div class="provider-name">${provider.name}</div>
+                            <div class="provider-type">${provider.type.toUpperCase()}</div>
+                        </div>
+                        <div>
+                            ${provider.isDefault ? '<span class="provider-badge badge-default">Default</span>' : ''}
+                            <span class="provider-badge ${provider.isEnabled ? 'badge-enabled' : 'badge-disabled'}">
+                                ${provider.isEnabled ? 'Enabled' : 'Disabled'}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="provider-models">
+                        <div class="models-label">Available Models:</div>
+                        <div class="models-list">
+                            ${provider.models.slice(0, 4).map(model => `
+                                <span class="model-tag ${model === provider.defaultModel ? 'selected' : ''}">${model}</span>
+                            `).join('')}
+                            ${provider.models.length > 4 ? `<span class="model-tag">+${provider.models.length - 4} more</span>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="capabilities-grid">
+                        ${provider.capabilities.map(cap => `
+                            <span class="capability-badge">${cap}</span>
+                        `).join('')}
+                    </div>
+
+                    <div id="connection-status-${provider.id}"></div>
+
+                    <div class="provider-actions">
+                        <button class="btn btn-primary btn-sm" onclick="testConnection('${provider.id}')">
+                            🔗 Test
+                        </button>
+                        <button class="btn btn-secondary btn-sm" onclick="openEditProviderModal('${provider.id}')">
+                            ✏️ Edit
+                        </button>
+                        ${!provider.isDefault ? `
+                            <button class="btn btn-secondary btn-sm" onclick="setAsDefault('${provider.id}')">
+                                ⭐ Set Default
+                            </button>
+                        ` : ''}
+                        <button class="btn ${provider.isEnabled ? 'btn-secondary' : 'btn-primary'} btn-sm" 
+                                onclick="toggleProvider('${provider.id}', ${!provider.isEnabled})">
+                            ${provider.isEnabled ? '⏸️ Disable' : '▶️ Enable'}
+                        </button>
+                        ${!provider.isDefault ? `
+                            <button class="btn btn-danger btn-sm" onclick="deleteProvider('${provider.id}')">
+                                🗑️ Delete
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function populateProviderSelect() {
+            const select = document.getElementById('default-provider-select');
+            select.innerHTML = '<option value="">Select provider...</option>' +
+                providers.map(p => `
+                    <option value="${p.id}" ${currentSettings.provider === p.id ? 'selected' : ''}>
+                        ${p.name}
+                    </option>
+                `).join('');
+        }
+
+        function loadCurrentSettings() {
+            document.getElementById('temperature-slider').value = currentSettings.temperature;
+            document.getElementById('temperature-value').textContent = currentSettings.temperature;
+            document.getElementById('max-tokens-input').value = currentSettings.maxTokens;
+            document.getElementById('streaming-toggle').checked = currentSettings.streaming;
+            updateModelSettings();
+        }
+
+        function updateModelSettings() {
+            const providerSelect = document.getElementById('default-provider-select');
+            const modelSelect = document.getElementById('model-select');
+            const selectedProviderId = providerSelect.value;
+
+            if (!selectedProviderId) {
+                modelSelect.disabled = true;
+                modelSelect.innerHTML = '<option value="">Select model...</option>';
+                return;
+            }
+
+            const provider = providers.find(p => p.id === selectedProviderId);
+            if (provider) {
+                modelSelect.disabled = false;
+                modelSelect.innerHTML = provider.models.map(model => `
+                    <option value="${model}" ${currentSettings.model === model ? 'selected' : ''}>
+                        ${model}
+                    </option>
+                `).join('');
+            }
+        }
+
+        function updateTemperatureValue() {
+            const slider = document.getElementById('temperature-slider');
+            document.getElementById('temperature-value').textContent = slider.value;
+        }
+
+        async function saveAISettings() {
+            try {
+                const settings = {
+                    provider: document.getElementById('default-provider-select').value,
+                    model: document.getElementById('model-select').value,
+                    temperature: parseFloat(document.getElementById('temperature-slider').value),
+                    maxTokens: parseInt(document.getElementById('max-tokens-input').value),
+                    streaming: document.getElementById('streaming-toggle').checked,
+                    embeddingProvider: document.getElementById('default-provider-select').value,
+                };
+
+                await window.electron.invoke('storage:update-items', {
+                    'aiProvider': settings.provider,
+                    'aiModel': settings.model,
+                    'aiTemperature': String(settings.temperature),
+                    'aiMaxTokens': String(settings.maxTokens),
+                    'aiStreaming': String(settings.streaming),
+                    'aiEmbeddingProvider': settings.embeddingProvider,
+                });
+
+                currentSettings = settings;
+                showToast('Settings saved successfully!', 'success');
+            } catch (error) {
+                showToast('Failed to save settings: ' + error.message, 'error');
+                console.error('Error saving settings:', error);
+            }
+        }
+
+        function openAddProviderModal() {
+            document.getElementById('add-provider-modal').classList.add('active');
+        }
+
+        function closeAddProviderModal() {
+            document.getElementById('add-provider-modal').classList.remove('active');
+            clearAddProviderForm();
+        }
+
+        function clearAddProviderForm() {
+            document.getElementById('new-provider-name').value = '';
+            document.getElementById('new-provider-type').value = 'openai';
+            document.getElementById('new-provider-endpoint').value = '';
+            document.getElementById('new-provider-apikey').value = '';
+            document.getElementById('new-provider-models').value = '';
+        }
+
+        async function addProvider() {
+            try {
+                const name = document.getElementById('new-provider-name').value.trim();
+                const type = document.getElementById('new-provider-type').value;
+                const endpoint = document.getElementById('new-provider-endpoint').value.trim();
+                const apiKey = document.getElementById('new-provider-apikey').value.trim();
+                const modelsStr = document.getElementById('new-provider-models').value.trim();
+                const models = modelsStr ? modelsStr.split(',').map(m => m.trim()) : [];
+
+                const capabilities = Array.from(document.querySelectorAll('#add-provider-modal input[type="checkbox"]:checked'))
+                    .map(cb => cb.value);
+
+                const provider = await window.electron.invoke('ai:add-provider', {
+                    name,
+                    type,
+                    endpoint,
+                    apiKey,
+                    models,
+                    capabilities,
+                });
+
+                providers.push(provider);
+                renderProviders();
+                populateProviderSelect();
+                closeAddProviderModal();
+                showToast('Provider added successfully!', 'success');
+            } catch (error) {
+                showToast('Failed to add provider: ' + error.message, 'error');
+                console.error('Error adding provider:', error);
+            }
+        }
+
+        function openEditProviderModal(id) {
+            const provider = providers.find(p => p.id === id);
+            if (!provider) return;
+
+            document.getElementById('edit-provider-id').value = id;
+            document.getElementById('edit-provider-name').value = provider.name;
+            document.getElementById('edit-provider-endpoint').value = provider.endpoint;
+            document.getElementById('edit-provider-apikey').value = provider.apiKey;
+            document.getElementById('edit-provider-default-model').value = provider.defaultModel;
+            document.getElementById('edit-provider-models').value = provider.models.join(', ');
+
+            document.getElementById('edit-provider-modal').classList.add('active');
+        }
+
+        function closeEditProviderModal() {
+            document.getElementById('edit-provider-modal').classList.remove('active');
+        }
+
+        async function updateProvider() {
+            try {
+                const id = document.getElementById('edit-provider-id').value;
+                const modelsStr = document.getElementById('edit-provider-models').value.trim();
+                const models = modelsStr ? modelsStr.split(',').map(m => m.trim()) : [];
+
+                const updated = await window.electron.invoke('ai:update-provider', id, {
+                    name: document.getElementById('edit-provider-name').value.trim(),
+                    endpoint: document.getElementById('edit-provider-endpoint').value.trim(),
+                    apiKey: document.getElementById('edit-provider-apikey').value.trim(),
+                    defaultModel: document.getElementById('edit-provider-default-model').value.trim(),
+                    models,
+                });
+
+                const index = providers.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    providers[index] = updated;
+                }
+
+                renderProviders();
+                populateProviderSelect();
+                closeEditProviderModal();
+                showToast('Provider updated successfully!', 'success');
+            } catch (error) {
+                showToast('Failed to update provider: ' + error.message, 'error');
+                console.error('Error updating provider:', error);
+            }
+        }
+
+        async function deleteProvider(id) {
+            if (!confirm('Are you sure you want to delete this provider?')) {
+                return;
+            }
+
+            try {
+                await window.electron.invoke('ai:delete-provider', id);
+                providers = providers.filter(p => p.id !== id);
+                renderProviders();
+                populateProviderSelect();
+                showToast('Provider deleted successfully!', 'success');
+            } catch (error) {
+                showToast('Failed to delete provider: ' + error.message, 'error');
+                console.error('Error deleting provider:', error);
+            }
+        }
+
+        async function setAsDefault(id) {
+            try {
+                await window.electron.invoke('ai:set-default-provider', id);
+                providers.forEach(p => {
+                    p.isDefault = p.id === id;
+                });
+                renderProviders();
+                showToast('Default provider updated!', 'success');
+            } catch (error) {
+                showToast('Failed to set default provider: ' + error.message, 'error');
+                console.error('Error setting default provider:', error);
+            }
+        }
+
+        async function toggleProvider(id, enabled) {
+            try {
+                await window.electron.invoke('ai:toggle-provider', id, enabled);
+                const provider = providers.find(p => p.id === id);
+                if (provider) {
+                    provider.isEnabled = enabled;
+                }
+                renderProviders();
+                showToast(`Provider ${enabled ? 'enabled' : 'disabled'}!`, 'success');
+            } catch (error) {
+                showToast('Failed to toggle provider: ' + error.message, 'error');
+                console.error('Error toggling provider:', error);
+            }
+        }
+
+        async function testConnection(id) {
+            const statusDiv = document.getElementById(`connection-status-${id}`);
+            statusDiv.innerHTML = '<div class="connection-status loading">Testing connection...</div>';
+            statusDiv.style.display = 'block';
+
+            try {
+                const result = await window.electron.invoke('ai:test-connection', id);
+                
+                if (result.success) {
+                    statusDiv.innerHTML = `<div class="connection-status success">✓ ${result.message}</div>`;
+                } else {
+                    statusDiv.innerHTML = `<div class="connection-status error">✗ ${result.message}</div>`;
+                }
+
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 5000);
+            } catch (error) {
+                statusDiv.innerHTML = `<div class="connection-status error">✗ Connection failed: ${error.message}</div>`;
+                console.error('Error testing connection:', error);
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        initialize();
+    </script>
+</body>
+</html>
