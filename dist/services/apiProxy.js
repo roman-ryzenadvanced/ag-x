@@ -71,7 +71,7 @@ class ApiProxy {
         // Use Electron's Node.js binary to run our translation proxy
         const proxyScript = path.join(__dirname, 'translationProxy.js');
         const nodeBin = process.execPath;
-        this.proxyProcess = child_process.spawn(nodeBin, [proxyScript], {
+        this.proxyProcess = child_process.spawn(nodeBin, ['--no-sandbox', proxyScript], {
             stdio: ['ignore', 'pipe', 'pipe'],
             detached: false,
             env: { ...process.env },

@@ -238,7 +238,7 @@ function ensureProxyStarted() {
             // Use Electron's built-in Node.js to run our translation proxy
             const proxyScript = path_1.default.join(__dirname, 'services', 'translationProxy.js');
             const nodeBin = process.execPath;
-            _proxyProcess = (0, child_process_1.spawn)(nodeBin, [proxyScript], {
+            _proxyProcess = (0, child_process_1.spawn)(nodeBin, ['--no-sandbox', proxyScript], {
                 stdio: 'ignore',
                 detached: true,
                 env: { ...process.env }
