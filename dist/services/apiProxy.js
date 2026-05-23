@@ -70,8 +70,11 @@ class ApiProxy {
         console.log(`[ApiProxy] Starting built-in Node.js translation proxy on port ${this.port}`);
         // Use Electron's Node.js binary to run our translation proxy
         const proxyScript = path.join(__dirname, 'translationProxy.js');
-        const nodeBin = process.execPath;
-        this.proxyProcess = child_process.spawn(nodeBin, ['--no-sandbox', proxyScript], {
+        // Use system node (not Electron's process.execPath which starts a GUI)
+        const nodeBin = process.execPath.includes('electron') || process.execPath.includes('AG-X')
+            ? child_process.execSync('which node 2>/dev/null || echo /usr/bin/node').toString().trim()
+            : process.execPath;
+        this.proxyProcess = child_process.spawn(nodeBin, [proxyScript], {
             stdio: ['ignore', 'pipe', 'pipe'],
             detached: false,
             env: { ...process.env },

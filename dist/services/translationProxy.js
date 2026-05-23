@@ -78,6 +78,10 @@ function applyConfig(cfg) {
   PORT = cfg.port || 48080;
   BACKEND = cfg.backend_type || "openai-compat";
   TARGET_URL = cfg.target_url || "http://localhost:11434/v1";
+  // Ensure /v1 suffix for openai-compat backends
+  if (BACKEND === "openai-compat" && !TARGET_URL.endsWith("/v1")) {
+    TARGET_URL = TARGET_URL.replace(/\/+$/, "") + "/v1";
+  }
   API_KEY = cfg.api_key || "";
   OAUTH_PROVIDER = cfg.oauth_provider || "";
   REASONING_ENABLED = cfg.reasoning_enabled !== undefined ? cfg.reasoning_enabled : true;

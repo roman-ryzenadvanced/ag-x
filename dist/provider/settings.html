@@ -585,9 +585,7 @@ async function saveSettings() {
       updateStatus();
       // Auto-close settings window after a brief delay
       setTimeout(() => {
-        const currentWindow = require('electron').remote?.getCurrentWindow();
-        if (currentWindow) currentWindow.close();
-        // Fallback: close via ipcRenderer
+        // Close via IPC — providerSettings.js handles the actual close
         require('electron').ipcRenderer.send('provider:close-settings');
       }, 1500);
     } else {
